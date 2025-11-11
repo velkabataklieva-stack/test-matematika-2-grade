@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Тест по математика – 2. клас</title>
+  <style>
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, #cce5ff, #e6f7ff);
+      padding: 20px;
+      color: #222;
+    }
+    .quiz-box {
+      max-width: 700px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    h1 {
+      text-align: center;
+      color: #0077cc;
+      margin-bottom: 10px;
+    }
+    p.subtitle {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #444;
+    }
+    .input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    .timer {
+      font-weight: bold;
+      color: #0056b3;
+      font-size: 18px;
+      text-align: right;
+      margin-bottom: 10px;
+    }
+    .question {
+      font-weight: bold;
+      margin-bottom: 12px;
+      color: #333;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f0f9ff;
+      cursor: pointer;
+      text-align: left;
+      font-size: 15px;
+      transition: all 0.2s ease-in-out;
+    }
+    .options button:hover:not(:disabled) {
+      background: #dbeafe;
+    }
+    .options button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .hidden { display: none; }
+    .btn-primary {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease-in-out;
+    }
+    .btn-primary:hover { background: #0056b3; }
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease-in-out;
+    }
+    .btn-secondary:hover { background: #565e64; }
+    .btn-print {
+      background: #22c55e;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease-in-out;
+    }
+    .btn-print:hover { background: #16a34a; }
+    .result {
+      margin-top: 16px;
+      font-weight: 600;
+      text-align: center;
+      font-size: 18px;
+    }
+    .welcome { text-align: center; }
+    .welcome button { margin-top: 10px; }
+
+    /* 🎓 Сертификат */
+    .certificate {
+      text-align: center;
+      border: 5px solid #0077cc;
+      border-radius: 15px;
+      padding: 30px;
+      background: linear-gradient(145deg, #f0f9ff, #e6f7ff);
+      margin-top: 20px;
+      animation: fadeIn 1s ease-in-out;
+    }
+    .certificate h2 {
+      color: #0077cc;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    .certificate p {
+      font-size: 18px;
+      color: #333;
+      margin: 5px 0;
+    }
+    .emoji {
+      font-size: 50px;
+      margin: 15px 0;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-box">
+    <h1>Тест по математика — 2. клас</h1>
+    <p class="subtitle">Събиране и изваждане до 100 (без преминаване)</p>
+
+    <!-- Начален екран -->
+    <div id="welcomeScreen">
+      <div class="input-box">
+        <input id="studentName" type="text" placeholder="Име" />
+        <input id="studentSurname" type="text" placeholder="Фамилия" />
+        <input id="studentClass" type="text" placeholder="Клас (напр. 2Б)" />
+      </div>
+      <div class="welcome">
+        <button id="startBtn" class="btn-primary">Започни теста</button>
+      </div>
+    </div>
+
+    <!-- Екран с теста -->
+    <div id="quizScreen" class="hidden">
+      <p class="timer">⏰ Време: <span id="time">60</span> сек.</p>
+      <div id="quiz"></div>
+      <div class="controls">
+        <button id="nextBtn" type="button" class="btn-primary hidden">Следващ</button>
+        <button id="restartBtn" type="button" class="btn-secondary hidden">Нов тест</button>
+        <div style="margin-left:auto" id="progress"></div>
+      </div>
+      <p id="result" class="result"></p>
+      <div id="certificate" class="certificate hidden"></div>
+      <button id="printBtn" class="btn-print hidden">🖨️ Разпечатай сертификата</button>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const questions = [
+    { q: "(20 + 10) + 5 = ?", options: ["35", "25", "40", "30"], answer: 0 },
+    { q: "63 - 20 = ?", options: ["83", "53", "43", "33"], answer: 1 },
+    { q: "(25 + 15) + 10 = ?", options: ["45", "55", "50", "60"], answer: 2 },
+    { q: "70 - 40 = ?", options: ["20", "10", "30", "50"], answer: 2 },
+    { q: "31 + 18 = ?", options: ["59", "49", "39", "51"], answer: 1 },
+    { q: "56 - 24 = ?", options: ["22", "32", "42", "34"], answer: 1 },
+    { q: "30 + (40 + 10) = ?", options: ["70", "60", "80", "90"], answer: 0 },
+    { q: "90 - 50 = ?", options: ["60", "40", "50", "30"], answer: 1 },
+    { q: "13 + 16 = ?", options: ["29", "28", "30", "27"], answer: 0 },
+    { q: "64 - 23 = ?", options: ["41", "51", "43", "53"], answer: 0 },
+  ];
+
+  let current = 0;
+  let score = 0;
+  let timerId = null;
+  let timeLeft = 60;
+  let studentInfo = {};
+
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  const quizScreen = document.getElementById('quizScreen');
+  const quizDiv = document.getElementById('quiz');
+  const startBtn = document.getElementById('startBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const printBtn = document.getElementById('printBtn');
+  const timeSpan = document.getElementById('time');
+  const result = document.getElementById('result');
+  const progress = document.getElementById('progress');
+  const certDiv = document.getElementById('certificate');
+
+  function renderQuestion() {
+    quizDiv.innerHTML = '';
+    result.textContent = '';
+    certDiv.classList.add('hidden');
+    printBtn.classList.add('hidden');
+    const q = questions[current];
+    const qEl = document.createElement('p');
+    qEl.className = 'question';
+    qEl.textContent = (current + 1) + '. ' + q.q;
+    quizDiv.appendChild(qEl);
+
+    const opts = document.createElement('div');
+    opts.className = 'options';
+    q.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = opt;
+      b.onclick = () => onAnswer(i, b);
+      opts.appendChild(b);
+    });
+    quizDiv.appendChild(opts);
+    progress.textContent = `Въпрос ${current + 1}/${questions.length}`;
+  }
+
+  function onAnswer(selectedIndex, buttonEl) {
+    const btns = quizDiv.querySelectorAll('.options button');
+    btns.forEach(b => b.disabled = true);
+    clearInterval(timerId);
+    timerId = null;
+
+    if (selectedIndex === questions[current].answer) {
+      score++;
+      buttonEl.style.background = '#d1fae5';
+      buttonEl.style.borderColor = '#10b981';
+    } else {
+      buttonEl.style.background = '#fee2e2';
+      buttonEl.style.borderColor = '#ef4444';
+      const correctBtn = btns[questions[current].answer];
+      if (correctBtn) {
+        correctBtn.style.background = '#d1fae5';
+        correctBtn.style.borderColor = '#10b981';
+      }
+    }
+    nextBtn.classList.remove('hidden');
+  }
+
+  function startTimer() {
+    clearInterval(timerId);
+    timeLeft = 60;
+    timeSpan.textContent = timeLeft;
+    timerId = setInterval(() => {
+      timeLeft--;
+      timeSpan.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(timerId);
+        timerId = null;
+        autoAdvanceOnTimeout();
+      }
+    }, 1000);
+  }
+
+  function autoAdvanceOnTimeout() {
+    const btns = quizDiv.querySelectorAll('.options button');
+    btns.forEach(b => b.disabled = true);
+    const correct = questions[current].answer;
+    if (btns[correct]) {
+      btns[correct].style.background = '#d1fae5';
+      btns[correct].style.borderColor = '#10b981';
+    }
+    nextBtn.classList.remove('hidden');
+  }
+
+  function startQuiz() {
+    const name = document.getElementById('studentName').value.trim();
+    const surname = document.getElementById('studentSurname').value.trim();
+    const className = document.getElementById('studentClass').value.trim();
+
+    if (!name || !surname || !className) {
+      alert('Моля, въведете име, фамилия и клас.');
+      return;
+    }
+
+    studentInfo = { name, surname, className };
+    welcomeScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+
+    current = 0;
+    score = 0;
+    renderQuestion();
+    startTimer();
+  }
+
+  function nextQuestion() {
+    clearInterval(timerId);
+    timerId = null;
+    nextBtn.classList.add('hidden');
+
+    if (current < questions.length - 1) {
+      current++;
+      renderQuestion();
+      startTimer();
+    } else {
+      finishQuiz();
+    }
+  }
+
+  function finishQuiz() {
+    clearInterval(timerId);
+    timerId = null;
+    quizDiv.innerHTML = '';
+    // --- Изпращане на резултата към Google Таблица ---
+fetch("https://script.google.com/macros/s/AKfycbwylK5k1Is9c_EOuuSpU7E4qPOz761V1QrL5oUiErwc34u7PW9qsUF5pxwyAc-HndIL/exec", {
+  method: "POST",
+  body: JSON.stringify({
+    name: studentInfo.name,
+    surname: studentInfo.surname,
+    className: studentInfo.className,
+    score: score,
+    total: questions.length
+  }),
+  headers: { "Content-Type": "application/json" }
+})
+  .then(res => console.log("✅ Резултатът е записан в Google Таблицата"))
+  .catch(err => console.error("⚠️ Грешка при запис:", err));
+
+    result.textContent = '';
+    nextBtn.classList.add('hidden');
+
+    const percent = Math.round((score / questions.length) * 100);
+    let emoji = "😊";
+    if (percent >= 90) emoji = "🏆";
+    else if (percent >= 70) emoji = "🎉";
+    else if (percent >= 50) emoji = "🙂";
+    else emoji = "🌱";
+
+    certDiv.innerHTML = `
+      <div class="emoji">${emoji}</div>
+      <h2>СЕРТИФИКАТ ЗА УСПЕШНО ЗАВЪРШВАНЕ</h2>
+      <p>Това удостоверява, че</p>
+      <p><strong>${studentInfo.name} ${studentInfo.surname}</strong></p>
+      <p>от ${studentInfo.className} клас</p>
+      <p>завърши теста по математика с резултат:</p>
+      <p><strong>${score} / ${questions.length} (${percent}%)</strong></p>
+      <p>Браво за усилието и старанието! 🌟</p>
+    `;
+    certDiv.classList.remove('hidden');
+    printBtn.classList.remove('hidden');
+    restartBtn.classList.remove('hidden');
+    progress.textContent = 'Тестът приключи 🎓';
+  }
+
+  function restart() {
+    quizScreen.classList.add('hidden');
+    welcomeScreen.classList.remove('hidden');
+    document.getElementById('studentName').value = '';
+    document.getElementById('studentSurname').value = '';
+    document.getElementById('studentClass').value = '';
+    certDiv.classList.add('hidden');
+    printBtn.classList.add('hidden');
+  }
+
+  function printCertificate() {
+    const certContent = certDiv.innerHTML;
+    const newWindow = window.open('', '_blank');
+    newWindow.document.write(`<html><head><title>Сертификат</title></head><body>${certContent}</body></html>`);
+    newWindow.document.close();
+    newWindow.print();
+  }
+
+  startBtn.addEventListener('click', startQuiz);
+  nextBtn.addEventListener('click', nextQuestion);
+  restartBtn.addEventListener('click', restart);
+  printBtn.addEventListener('click', printCertificate);
+});
+</script>
+
+</body>
+</html>
